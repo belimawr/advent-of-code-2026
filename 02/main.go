@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"iter"
 	"slices"
+	"strings"
 )
 
 //go:embed input.txt
@@ -23,22 +24,20 @@ func waypoints() iter.Seq[string] {
 		}
 	}
 }
-func main() {
-	program = program[:len(program)-1]
-	fmt.Println("Program length:", len(program))
-	next, cancel := iter.Pull(waypoints())
-	defer cancel()
-	next()
 
-	// program = "roygbv" // 11
-	// program = "vbgyor" // 30
-	// program = "vvvvvv" // 35
-	// program = "obbvb"  // 16
-	// Part 2
-	// program = "rybryb"             // rrbbyy -> 32
-	// program = "vrvbvg"             // rvvvbg -> 33
-	// program = "groovyyoyo"         // 55
-	// program = "roygbvroygbvroygbv" // 103
+func main() {
+	program = strings.TrimSpace(program)
+	fmt.Println("Program length:", len(program))
+
+	dist1 := calcDistance(program)
+	fmt.Println("Part 1 distance:", dist1)
+
+	program2 := sortProgram(program)
+	dist2 := calcDistance(program2)
+	fmt.Println("Part 2 distance:", dist2)
+}
+
+func sortProgram(program string) string {
 	rprogram := []rune(program)
 	slices.SortFunc(rprogram, func(a, b rune) int {
 		vals := map[rune]int{
@@ -51,8 +50,15 @@ func main() {
 		}
 		return vals[b] - vals[a]
 	})
-	program = string(rprogram)
-	steps := 0
+	return string(rprogram)
+}
+
+func calcDistance(program string) int {
+	next, cancel := iter.Pull(waypoints())
+	defer cancel()
+	next()
+
+	dist := 0
 	for _, pr := range program {
 		p := string(pr)
 		for {
@@ -60,12 +66,12 @@ func main() {
 			if !ok {
 				break
 			}
-			steps++
+			dist++
 			if v == p {
 				break
 			}
 		}
 	}
 
-	fmt.Println("Total steps:", steps)
+	return dist
 }
