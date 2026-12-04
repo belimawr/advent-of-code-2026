@@ -12,6 +12,9 @@ var input string
 
 type tile bool
 type grid [][]tile
+type point struct {
+	x, y int
+}
 
 var tree tile = true
 var ground tile = false
@@ -94,12 +97,63 @@ func countTrees(g grid) int {
 	return trees
 }
 
+func countTreesRotated(g grid) int {
+	trees := 0
+	size := len(g)
+
+	for x := range size {
+		for y := range size {
+			for step := 1; step < size; step++ {
+				a := point{x, y}
+				for d := 1; d <= step; d++ {
+					dx := step - d
+					dy := d
+
+					b := point{a.x + dx, a.y + dy}
+					c := point{b.x - dy, b.y + dx}
+					d := point{c.x - dx, c.y - dy}
+
+					if !isValid(size, a, b, c, d) {
+						continue
+					}
+
+					if g[a.x][a.y] == tree &&
+						g[b.x][b.y] == tree &&
+						g[c.x][c.y] == tree &&
+						g[d.x][d.y] == tree {
+						trees++
+					}
+				}
+			}
+		}
+	}
+
+	return trees
+}
+
+func isValid(size int, points ...point) bool {
+	for _, p := range points {
+		if p.x < 0 || p.y < 0 {
+			return false
+		}
+
+		if p.x >= size || p.y >= size {
+			return false
+		}
+	}
+
+	return true
+}
+
 func main() {
 	g, err := parseInput(input)
 	if err != nil {
 		log.Fatalf("cannot parse input: %s", err)
 	}
 
-	squares := countTrees(g)
-	fmt.Println(squares)
+	p1Squares := countTrees(g)
+	p2Squares := countTreesRotated(g)
+
+	fmt.Println("Part 1:", p1Squares)
+	fmt.Println("Part 2:", p2Squares)
 }
