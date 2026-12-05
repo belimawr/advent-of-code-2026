@@ -1,7 +1,6 @@
 package main
 
 import (
-	"slices"
 	"testing"
 )
 
@@ -13,9 +12,10 @@ func TestNumInstructions(t *testing.T) {
 		"??bg?v??":   4,
 		"??b?????":   1,
 		"???":        1,
-		// // From input
-		"r?rr?": 1,
-		"g?b":   3,
+		// From input
+		"r?rr?":    1,
+		"g?b":      3,
+		"oo?vo???": 4,
 	}
 
 	for in, want := range testCases {
@@ -37,6 +37,8 @@ func TestCheckSeq(t *testing.T) {
 		"??b?????":   "b",
 		"???":        "r", // Anything works here
 		"r?rr?":      "r",
+		//from impot
+		"oo?vo???": "oorvo",
 	}
 	for in, seq := range testCases {
 		t.Run(in, func(t *testing.T) {
@@ -45,13 +47,6 @@ func TestCheckSeq(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestRecPermut(t *testing.T) {
-	resp := []string{}
-	recPermut(0, []rune("abcd"), &resp)
-	slices.Sort(resp)
-	t.Log(resp)
 }
 
 func TestCharRange(t *testing.T) {

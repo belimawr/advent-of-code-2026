@@ -10,6 +10,12 @@ import (
 
 //go:embed "input.txt"
 var input string
+var dict string = "roygbv"
+
+type staticPos struct {
+	c   rune
+	idx int
+}
 
 func strLenCmp(a, b string) int {
 	return len(a) - len(b)
@@ -19,14 +25,14 @@ func main() {
 	input = strings.TrimSpace(input)
 	lst := strings.Split(input, "\n")
 	total := 0
-	for i, l := range lst {
-		fmt.Println(i, l)
+	for i, l := range lst[:5] {
+		fmt.Print(i, l)
 		t := numInstructions(l)
 		if t == -1 {
 			fmt.Println("cannot calculate for ", l)
 			return
 		}
-
+		fmt.Print(" R:", t, "\n")
 		total += t
 	}
 
@@ -35,36 +41,49 @@ func main() {
 
 func numInstructions(in string) int {
 	seqs := []string{}
+	inDict := map[rune]struct{}{}
+
+	first := 0
+	last := 0
 	for i := 0; i < len(in); i++ {
 		seq := strings.Builder{}
-		c := in[i]
-		if c == '?' {
+		if in[i] == '?' {
 			continue
 		}
 
+		if first == 0 {
+			first = i
+		}
+
 		for ; i < len(in) && in[i] != '?'; i++ {
+			inDict[rune(in[i])] = struct{}{}
 			seq.WriteByte(in[i])
 		}
+		last = i
 
 		seqs = append(seqs, seq.String())
 	}
 
 	// Simple cases:
 	//  - No sequence
-	//  - Shortest sequence is 1 colour
-	//  - Shortest sequence is 2 colours
 	if len(seqs) == 0 {
 		return 1
 	}
 
-	if len(seqs) == 1 && len(seqs[0]) == 1 {
-		return 1
+	// 1 unique character
+	if len(seqs) == 1 {
+		switch len(inDict) {
+		case 1:
+			return 1
+		case 2:
+			return 2
+		}
 	}
 
 	//shortest sequence is 2 colours
 	slices.SortStableFunc(seqs, strLenCmp)
-	minSeqLen := len(seqs[0])
-	maxSeqLen := len(seqs[len(seqs)-1])
+	minSeqLen := len(inDict)
+	maxSeqLen := first - last + 1
 	if minSeqLen == 2 && maxSeqLen == 2 {
 		return 2
 	}
@@ -88,9 +107,7 @@ func numInstructions(in string) int {
 		r = append(r, generator(i, []rune(dict))...)
 	}
 
-	// fmt.Println(r)
 	for _, l := range r {
-		// fmt.Println("checkSeq", in, l)
 		if checkSeq(in, l) {
 			return len(l)
 		}
@@ -98,8 +115,6 @@ func numInstructions(in string) int {
 
 	return -1
 }
-
-var dict string = "roygbv"
 
 func checkSeq(in, seq string) bool {
 	lenIn := len(in)
@@ -118,24 +133,6 @@ func checkSeq(in, seq string) bool {
 	}
 
 	return true
-}
-
-func recPermut(i int, s []rune, resp *[]string) {
-	if i == len(s) {
-		*resp = append(*resp, string(s))
-		return
-	}
-
-	for j := i; j < len(s); j++ {
-		s[i], s[j] = s[j], s[i]
-		recPermut(i+1, s, resp)
-		s[i], s[j] = s[j], s[i]
-	}
-}
-
-type staticPos struct {
-	c   rune
-	idx int
 }
 
 func getCharPower(strLen int, charRange []rune) []int {
