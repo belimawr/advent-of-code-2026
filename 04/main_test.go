@@ -16,6 +16,8 @@ func TestNumInstructions(t *testing.T) {
 		"r?rr?":    1,
 		"g?b":      3,
 		"oo?vo???": 4,
+		"o?????r":  len("orrr"),
+		"??yvv??":  len("vvy"),
 	}
 
 	for in, want := range testCases {
@@ -39,6 +41,7 @@ func TestCheckSeq(t *testing.T) {
 		"r?rr?":      "r",
 		//from impot
 		"oo?vo???": "oorvo",
+		"o?????r":  "orrr",
 	}
 	for in, seq := range testCases {
 		t.Run(in, func(t *testing.T) {

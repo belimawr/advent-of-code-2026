@@ -69,14 +69,8 @@ func numInstructions(in string) int {
 		return 1
 	}
 
-	// 1 unique character
-	if len(seqs) == 1 {
-		switch len(inDict) {
-		case 1:
-			return 1
-		case 2:
-			return 2
-		}
+	if len(inDict) == 1 {
+		return 1
 	}
 
 	//shortest sequence is 2 colours
@@ -101,14 +95,19 @@ func numInstructions(in string) int {
 		minLen = 1
 	}
 
-	inDictSlice := make([]rune, len(inDict))
-	for c := range inDict {
-		inDictSlice = append(inDictSlice, c)
-	}
+	// For some reason using a smaller inDict for the generator
+	// makes it significantly slower o.O
+	// Maybe it's something with the GC working more?
+	// Anyway I'll keep the code commented out for whenever I came back
+	//
+	// inDictSlice := make([]rune, len(inDict))
+	// for c := range inDict {
+	// 	inDictSlice = append(inDictSlice, c)
+	// }
 
 	r := []string{}
 	for i := minLen; i <= maxLen; i++ {
-		r = append(r, generator(i, inDictSlice)...)
+		r = append(r, generator(i, []rune(dict))...)
 	}
 
 	for _, l := range r {
