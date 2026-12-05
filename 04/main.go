@@ -101,9 +101,14 @@ func numInstructions(in string) int {
 		minLen = 1
 	}
 
+	inDictSlice := make([]rune, len(inDict))
+	for c := range inDict {
+		inDictSlice = append(inDictSlice, c)
+	}
+
 	r := []string{}
 	for i := minLen; i <= maxLen; i++ {
-		r = append(r, generator(i, []rune(dict))...)
+		r = append(r, generator(i, inDictSlice)...)
 	}
 
 	for _, l := range r {
