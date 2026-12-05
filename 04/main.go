@@ -25,18 +25,17 @@ func main() {
 	input = strings.TrimSpace(input)
 	lst := strings.Split(input, "\n")
 	total := 0
-	for i, l := range lst[:5] {
-		fmt.Print(i, l)
+	for i, l := range lst {
 		t := numInstructions(l)
 		if t == -1 {
 			fmt.Println("cannot calculate for ", l)
 			return
 		}
-		fmt.Print(" R:", t, "\n")
+		fmt.Printf("[%04d] %-8s: %d\n", i, l, t)
 		total += t
 	}
 
-	fmt.Println("\n", total)
+	fmt.Printf("Total: %d\n", total)
 }
 
 func numInstructions(in string) int {
