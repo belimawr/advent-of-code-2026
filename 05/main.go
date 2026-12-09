@@ -9,6 +9,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 )
 
@@ -19,6 +20,7 @@ var ex string = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 type operation interface {
 	operate(string) string
+	operate2(string) string
 }
 
 type opType int
@@ -86,6 +88,14 @@ func (o op) operate(in string) string {
 	default:
 		return "[Invalid Operation]"
 	}
+}
+
+func (o op) operate2(in string) string {
+	out := o.operate(in)
+	if len(out) > 4 {
+		return in
+	}
+	return out
 }
 
 func parseOp(strOp string) (operation, error) {
@@ -187,6 +197,25 @@ func calc(ops []operation, in string) int {
 	return ret
 }
 
+func calc2(ops []operation, in string) int {
+	prev := in
+	el := in
+	for _, o := range ops {
+		prev = el
+		el = o.operate(el)
+		if len(el) > 4 {
+			el = prev // does nothing
+		}
+	}
+
+	ret, err := strconv.Atoi(el)
+	if err != nil {
+		return -1
+	}
+
+	return ret
+}
+
 func canBeFirst(o operation) bool {
 	return o.operate("0") != "0"
 }
@@ -267,12 +296,7 @@ func myIter(strLen int, lst []operation) iter.Seq[[]operation] {
 	}
 }
 
-func main() {
-	lst, err := parseInput(in)
-	if err != nil {
-		log.Fatalf("cannot parse input %q: %s", in, err)
-	}
-
+func part1(lst []operation) {
 	set := map[int]struct{}{}
 	for l := range myIter(3, lst) {
 		n := calc(l, "0")
@@ -287,5 +311,121 @@ func main() {
 		total += n
 	}
 
-	fmt.Println("The total is:", total)
+	fmt.Println("The total for part 1 is:", total)
+}
+
+func myIter2(strLen int, lst []operation) iter.Seq[[]operation] {
+	uniq := map[int]struct{}{}
+	total := 0
+	return func(yield func([]operation) bool) {
+		dictLen := len(lst)
+		colSize := int(math.Pow(float64(dictLen), float64(strLen)))
+
+		iters := []func() (operation, bool){}
+		stops := []func(){}
+
+		for _, p := range powerSlice(strLen, len(lst)) {
+			i, stop := iter.Pull(colIter(p, colSize, lst))
+			iters = append(iters, i)
+			stops = append(stops, stop)
+		}
+
+		// for range dictLen {
+		// lenUniq := len(uniq)
+		i := 0
+		fmt.Println(colSize)
+		for range colSize {
+			i++
+			// if lenUniq == len(uniq) {
+			// 	fmt.Println("Part2: ", total)
+			// 	return
+			// }
+
+			// fmt.Printf("[%3d][%2d]: %d\n", c, i, total)
+			tmp := []operation{}
+			for i, it := range iters {
+				o, ok := it()
+				if !ok {
+					log.Fatalf("Iterator %d stopped", i)
+				}
+
+				if i == 0 || len(tmp) == 0 {
+					if !canBeFirst(o) {
+						continue
+					}
+				}
+
+				tmp = append(tmp, o)
+			}
+
+			out := calc2(tmp, "0")
+			_, exists := uniq[out]
+
+			if len(tmp) == 0 || exists {
+				continue
+			}
+
+			uniq[out] = struct{}{}
+			total += out
+
+			if !yield(tmp) {
+				log.Fatal("yield returned false")
+			}
+		}
+	}
+}
+
+func atoi(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		log.Fatalf("cannot convert to int: %s", err)
+	}
+
+	return n
+}
+
+func main() {
+	lst, err := parseInput(in)
+	if err != nil {
+		log.Fatalf("cannot parse input %q: %s", in, err)
+	}
+
+	t1 := time.Now()
+	part1(lst)
+	t2 := time.Now()
+	fmt.Println("Part 1 time: ", t2.Sub(t1))
+
+	t1 = time.Now()
+	seen := map[string]struct{}{}
+	hasBeenSeen := func(s string) bool {
+		_, wasSeen := seen[s]
+		if !wasSeen {
+			seen[s] = struct{}{}
+		}
+
+		return wasSeen
+	}
+	hasBeenSeen("0")
+	oldLen := 0
+	for oldLen < len(seen) {
+		oldLen = len(seen)
+		for n := range seen {
+			for _, el := range lst {
+				cur := el.operate2(n)
+				wasSeen := hasBeenSeen(cur)
+				if wasSeen {
+					continue
+				}
+			}
+		}
+	}
+
+	total := 0
+	for n := range seen {
+		total += atoi(n)
+	}
+
+	fmt.Println("The total for part 2 is:", total)
+	t2 = time.Now()
+	fmt.Println("Part 2 time: ", t2.Sub(t1))
 }
